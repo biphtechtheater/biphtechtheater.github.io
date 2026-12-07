@@ -1,16 +1,16 @@
 /*
 ========================================
 PROJECT GOAL CHANGES
-Exported: 11/20/2026
+Exported: 12/7/2026
 ========================================
 
-ADDED GOALS
+REMOVED GOALS
 
 Chinese Drama
-+ Add Light Cues
+- Program Lights
 
-Voice of BIPH
-+ Create Basic Light presets
+Chinese Drama
+- Add Light Cues
 
 ========================================
 END OF CHANGE LOG
@@ -50,13 +50,10 @@ const projects = {
         "tasks": [
             "Integrate backdrops into QLab",
             "Pull subtitles into QLab project",
-            "Program Lights",
-            "Add Microphone cues",
-            "Add Light Cues"
+            "Add Microphone cues"
         ],
         "completedTasks": [
-            "Pull subtitles into QLab project",
-            "Program Lights"
+            "Pull subtitles into QLab project"
         ]
     },
     "Chinese Comedy": {
@@ -135,8 +132,7 @@ const projects = {
             "Add a 'welcome' scene, as audience enters",
             "Add a 'thank yous' scene and 'audience exits' scene"
         ],
-        "completedTasks": [
-        ]
+        "completedTasks": []
     },
     "Chinese Debate": {
         "date": "Mar 3, 2027",
