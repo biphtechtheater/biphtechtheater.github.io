@@ -1,0 +1,665 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cueing Practice</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Andika:wght@400;600;700&display=swap');
+
+:root {
+    --blue: #2D4677;
+    --gold: #d6b66d;
+    --tan: #c5b7ac;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 35px 16px;
+    font-family: 'Andika', sans-serif;
+    color: white;
+    background:
+        radial-gradient(ellipse at top, #536b98, transparent 65%),
+        linear-gradient(145deg, #172747, #2D4677);
+}
+
+.container {
+    width: 100%;
+    max-width: 760px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+h1 {
+    font-size: clamp(30px, 5vw, 42px);
+    margin: 0;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    color: #e0d2b5;
+    font-size: 15px;
+    margin-top: 3px;
+}
+
+.panel {
+    background: linear-gradient(145deg, #c5b7ac, #b4a18e);
+    color: #26334a;
+    border: 1px solid var(--gold);
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 24px #101d3730;
+}
+
+.track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.track {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 11px 13px;
+    border-radius: 9px;
+    background: #ffffff45;
+    transition: .2s;
+}
+
+.track.active {
+    background: #ffffffa0;
+    outline: 2px solid #536b98;
+}
+
+.track-number {
+    font-size: 13px;
+    opacity: .6;
+    width: 20px;
+    text-align: center;
+}
+
+.track-name {
+    flex: 1;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.track-status {
+    font-size: 12px;
+    opacity: .65;
+}
+
+.player { text-align: center; }
+
+.now-playing-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: .7;
+}
+
+.now-playing {
+    font-size: 23px;
+    font-weight: 700;
+    margin: 5px 0 15px;
+}
+
+.tempo {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.tempo-caption {
+    font-size: 12px;
+    opacity: .7;
+}
+
+.tempo-bar {
+    height: 8px;
+    background: #26334a35;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 19px 0 7px;
+}
+
+.tempo-fill {
+    height: 100%;
+    width: 50%;
+    background: var(--blue);
+    border-radius: 10px;
+}
+
+.tempo-range {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    opacity: .7;
+}
+
+.progress {
+    width: 100%;
+    height: 5px;
+    accent-color: var(--blue);
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    opacity: .7;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 21px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: .15s;
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.primary {
+    background: var(--blue);
+    color: white;
+    min-width: 120px;
+}
+
+.secondary {
+    background: #ffffff80;
+    color: #26334a;
+}
+
+.load-status {
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.footer-note {
+    text-align: center;
+    font-size: 12px;
+    opacity: .65;
+    margin-top: 15px;
+}
+
+@media(max-width:500px) {
+    .panel { padding: 16px; }
+    .tempo { font-size: 40px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>Cueing Practice</h1>
+    <div class="subtitle">Random Tempo Practice</div>
+</header>
+
+<section class="panel">
+
+    <div class="load-status" id="loadStatus">
+        Loading tracks...
+    </div>
+
+    <h3 style="margin:0 0 14px">Playlist</h3>
+    <div class="track-list" id="trackList"></div>
+
+</section>
+
+<section class="panel player">
+
+    <div class="now-playing-label">Now Playing</div>
+    <div class="now-playing" id="nowPlaying">Ready</div>
+
+    <div class="tempo" id="tempo">100.0%</div>
+    <div class="tempo-caption">Current playback speed</div>
+
+    <div class="tempo-bar">
+        <div class="tempo-fill" id="tempoFill"></div>
+    </div>
+
+    <div class="tempo-range">
+        <span>85% Slower</span>
+        <span>Normal</span>
+        <span>115% Faster</span>
+    </div>
+
+    <input type="range" class="progress"
+           id="progress" min="0" max="1000" value="0">
+
+    <div class="time-row">
+        <span id="currentTime">0:00</span>
+        <span id="duration">0:00</span>
+    </div>
+
+    <div class="controls">
+        <button class="secondary" id="stopBtn" disabled>Stop</button>
+        <button class="primary" id="playBtn" disabled>Play</button>
+        <button class="secondary" id="nextBtn" disabled>Next</button>
+    </div>
+
+</section>
+
+<div class="footer-note">
+    Smooth random tempo changes · Original pitch preserved
+</div>
+
+</div>
+
+<audio id="audio" preload="auto"></audio>
+
+<script>
+
+const SONGS = [
+    "1. The Grinch.mp3",
+    "2. The Snowman.mp3",
+    "3. Home Alone.mp3",
+    "4. A Charlie Brown Christmas.mp3",
+    "5. A Christmas Carol.mp3",
+    "6. Elf.mp3",
+    "7. The Polar Express.mp3"
+];
+
+const MIN_RATE = 0.85;
+const MAX_RATE = 1.15;
+
+const MIN_RAMP_TIME = 1400;
+const MAX_RAMP_TIME = 3000;
+
+const audio = document.getElementById("audio");
+const trackList = document.getElementById("trackList");
+
+const loadStatus = document.getElementById("loadStatus");
+const nowPlaying = document.getElementById("nowPlaying");
+const tempoDisplay = document.getElementById("tempo");
+const tempoFill = document.getElementById("tempoFill");
+
+const playBtn = document.getElementById("playBtn");
+const stopBtn = document.getElementById("stopBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+const progress = document.getElementById("progress");
+const currentTime = document.getElementById("currentTime");
+const duration = document.getElementById("duration");
+
+let currentIndex = -1;
+let isPlaying = false;
+let hasStarted = false;
+let currentRate = 1;
+
+let startRate = 1;
+let targetRate = 1;
+let rampStart = 0;
+let rampDuration = 20000;
+
+let tempoTimer = null;
+let readyTracks = new Set();
+
+// --------------------------------------------------
+// BUILD PLAYLIST
+// --------------------------------------------------
+
+function renderPlaylist() {
+
+    trackList.innerHTML = "";
+
+    SONGS.forEach((song, index) => {
+
+        const item = document.createElement("div");
+        item.className = "track";
+        item.id = "track-" + index;
+
+        item.innerHTML = `
+            <span class="track-number">${index + 1}</span>
+            <span class="track-name"></span>
+            <span class="track-status" id="status-${index}">
+                Loading
+            </span>
+        `;
+
+        item.querySelector(".track-name").textContent =
+            song.replace(".mp3", "");
+
+        trackList.appendChild(item);
+    });
+}
+
+function updatePlaylist() {
+
+    SONGS.forEach((song, index) => {
+
+        const item = document.getElementById("track-" + index);
+        const status = document.getElementById("status-" + index);
+
+        if (!item) return;
+
+        item.classList.toggle("active", index === currentIndex);
+
+        if (index === currentIndex) {
+            status.textContent = "Playing";
+        } else if (index < currentIndex && hasStarted) {
+            status.textContent = "Completed";
+        } else {
+            status.textContent = readyTracks.has(song)
+                ? "Ready"
+                : "Missing";
+        }
+    });
+}
+
+// --------------------------------------------------
+// LOAD TRACKS
+// --------------------------------------------------
+
+renderPlaylist();
+
+async function checkTracks() {
+
+    const results = await Promise.all(
+        SONGS.map(async song => {
+
+            const url = "tracks/" + encodeURIComponent(song);
+
+            try {
+
+                const response = await fetch(url, {
+                    method: "HEAD"
+                });
+
+                if (response.ok) {
+                    readyTracks.add(song);
+                }
+
+            } catch (error) {
+                console.error("Could not load " + song, error);
+            }
+        })
+    );
+
+    const missing = SONGS.filter(song =>
+        !readyTracks.has(song)
+    );
+
+    if (missing.length === 0) {
+
+        loadStatus.textContent =
+            "All seven tracks are ready.";
+
+        playBtn.disabled = false;
+        nextBtn.disabled = false;
+
+    } else {
+
+        loadStatus.textContent =
+            `${readyTracks.size} of 7 tracks found. Missing: ` +
+            missing.join(", ");
+
+    }
+
+    updatePlaylist();
+}
+
+checkTracks();
+
+// --------------------------------------------------
+// TEMPO
+// --------------------------------------------------
+
+function randomBetween(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function chooseNewTempo() {
+
+    startRate = currentRate;
+    targetRate = randomBetween(MIN_RATE, MAX_RATE);
+
+    rampDuration = randomBetween(
+        MIN_RAMP_TIME,
+        MAX_RAMP_TIME
+    );
+
+    rampStart = performance.now();
+}
+
+function updateTempo() {
+
+    const fraction = Math.min(
+        (performance.now() - rampStart) / rampDuration,
+        1
+    );
+
+    const smooth = fraction * fraction * (3 - 2 * fraction);
+
+    currentRate =
+        startRate + (targetRate - startRate) * smooth;
+
+    audio.playbackRate = currentRate;
+
+    tempoDisplay.textContent =
+        (currentRate * 100).toFixed(1) + "%";
+
+    tempoFill.style.width =
+        ((currentRate - MIN_RATE) /
+        (MAX_RATE - MIN_RATE) * 100) + "%";
+
+    if (fraction >= 1) {
+        chooseNewTempo();
+    }
+}
+
+function startTempoEngine() {
+
+    stopTempoEngine();
+    chooseNewTempo();
+
+    tempoTimer = setInterval(updateTempo, 80);
+}
+
+function stopTempoEngine() {
+    clearInterval(tempoTimer);
+    tempoTimer = null;
+}
+
+// --------------------------------------------------
+// PLAYBACK
+// --------------------------------------------------
+
+async function playTrack(index) {
+
+    if (index >= SONGS.length) {
+        finishPlayback();
+        return;
+    }
+
+    if (index < 0 || !readyTracks.has(SONGS[index])) return;
+
+    stopTempoEngine();
+
+    currentIndex = index;
+    hasStarted = true;
+
+    currentRate = 1;
+    audio.playbackRate = 1;
+
+    audio.src = "tracks/" + encodeURIComponent(SONGS[index]);
+
+    nowPlaying.textContent = SONGS[index].replace(".mp3", "");
+
+    updatePlaylist();
+
+    progress.value = 0;
+    currentTime.textContent = "0:00";
+    tempoDisplay.textContent = "100.0%";
+    tempoFill.style.width = "50%";
+
+    try {
+
+        await audio.play();
+
+        isPlaying = true;
+        playBtn.textContent = "Pause";
+        stopBtn.disabled = false;
+
+        startTempoEngine();
+
+    } catch (error) {
+
+        console.error(error);
+        nowPlaying.textContent = "Unable to play track";
+    }
+}
+
+audio.addEventListener("ended", () => {
+    playTrack(currentIndex + 1);
+});
+
+// --------------------------------------------------
+// CONTROLS
+// --------------------------------------------------
+
+playBtn.addEventListener("click", async () => {
+
+    if (!hasStarted || currentIndex === -1) {
+        await playTrack(0);
+        return;
+    }
+
+    if (isPlaying) {
+
+        updateTempo();
+        audio.pause();
+        stopTempoEngine();
+
+        isPlaying = false;
+        playBtn.textContent = "Resume";
+
+    } else {
+
+        try {
+
+            await audio.play();
+
+            isPlaying = true;
+            playBtn.textContent = "Pause";
+
+            startTempoEngine();
+
+        } catch (error) {
+            console.error(error);
+        }
+    }
+});
+
+nextBtn.addEventListener("click", () => {
+
+    if (currentIndex === -1) {
+        playTrack(0);
+    } else {
+        playTrack(currentIndex + 1);
+    }
+});
+
+function finishPlayback() {
+
+    stopTempoEngine();
+
+    audio.pause();
+    audio.currentTime = 0;
+
+    isPlaying = false;
+    hasStarted = false;
+    currentIndex = -1;
+    currentRate = 1;
+
+    playBtn.textContent = "Play";
+    stopBtn.disabled = true;
+
+    nowPlaying.textContent = "Finished!";
+
+    tempoDisplay.textContent = "100.0%";
+    tempoFill.style.width = "50%";
+
+    progress.value = 0;
+    currentTime.textContent = "0:00";
+    duration.textContent = "0:00";
+
+    updatePlaylist();
+}
+
+stopBtn.addEventListener("click", finishPlayback);
+
+// --------------------------------------------------
+// TIME / SEEKING
+// --------------------------------------------------
+
+function formatTime(seconds) {
+
+    if (!Number.isFinite(seconds)) return "0:00";
+
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+
+    return mins + ":" + String(secs).padStart(2, "0");
+}
+
+audio.addEventListener("timeupdate", () => {
+
+    if (!audio.duration) return;
+
+    progress.value =
+        audio.currentTime / audio.duration * 1000;
+
+    currentTime.textContent = formatTime(audio.currentTime);
+    duration.textContent = formatTime(audio.duration);
+});
+
+progress.addEventListener("input", () => {
+
+    if (!audio.duration) return;
+
+    audio.currentTime =
+        (progress.value / 1000) * audio.duration;
+});
+
+</script>
+
+</body>
+</html>
