@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cueing Practice</title>
-
+<link rel="icon" href="../icons/light-icon.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Andika:wght@400;600;700&display=swap');
 
@@ -354,8 +354,8 @@ function renderPlaylist() {
             </span>
         `;
 
-        item.querySelector(".track-name").textContent =
-            song.replace(".mp3", "");
+item.querySelector(".track-name").textContent =
+    song.replace(/^\d+\.\s*/, "").replace(/\.mp3$/i, "");
 
         trackList.appendChild(item);
     });
@@ -521,7 +521,7 @@ async function playTrack(index) {
 
     audio.src = "tracks/" + encodeURIComponent(SONGS[index]);
 
-    nowPlaying.textContent = SONGS[index].replace(".mp3", "");
+    SONGS[index].replace(/^\d+\.\s*/, "").replace(/\.mp3$/i, "")
 
     updatePlaylist();
 
